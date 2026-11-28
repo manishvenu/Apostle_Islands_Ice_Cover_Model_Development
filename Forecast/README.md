@@ -44,8 +44,10 @@ These are the only edits to files that exist on `public`:
 | `GatherTeleconnectionsAndLocalData.R` | the AWSSI hold `awssi[246:250] = awssi_raw[245]` now only applies when `last_year <= 2022`; later years are padded with the latest season | the fixed indices only fit 2022 |
 | `GatherTeleconnectionsAndLocalData.R` | `time=c(1:255)` becomes `seq_along(year_column)` | the fixed length only fits 2022 |
 | `GatherTeleconnectionsAndLocalData.R` | the trim loop becomes `length(x) = number_of_years*5` | trims as before, and pads with NA when a series is not published yet |
+| `Code/PlotCode/YearlyIceCoverPlotCode.R`, `YearlyCoxBetaPlotCode.R` | the fixed 5×10 panel grid (and page height) becomes 10 columns × one row per 10 winters; bottom-axis panels chosen from the last row instead of a fixed list | the grid only held 1973–2022; later winters went to an unseen second page |
+| `Code/PlotCode/IceOnsetPlotCode.R`, `FullModelIceOnsetSummaryPlotCode.R`, `ModelValidationPlotCode.R` | year-axis labels run to the last winter instead of stopping at 2020 | hard-coded `seq(3,48,5)` / `seq(1975,2020,5)` |
 
-With `APIM_LAST_YEAR=2022`, `ModelDriver.R` on this branch gives identical results to `public` (with only `public`'s two dead URLs fixed so it can run): every coefficient of the published Cox and Beta models, the stepwise selections, and the onset dates. This was checked on 2026-11-27 (see `AI_AUDIT.md`). The published final models do not use Nino3.4 or PDO, so they are exactly the paper's. The exploratory stepwise steps do see the replacement Nino3.4/PDO series, which are not the paper's exact products.
+With `APIM_LAST_YEAR=2022`, `ModelDriver.R` on this branch draws pixel-identical figures and gives identical results to `public` (with only `public`'s two dead URLs fixed so it can run): every coefficient of the published Cox and Beta models, the stepwise selections, and the onset dates. This was checked on 2026-11-27 (see `AI_AUDIT.md`). The published final models do not use Nino3.4 or PDO, so they are exactly the paper's. The exploratory stepwise steps do see the replacement Nino3.4/PDO series, which are not the paper's exact products.
 
 ## Data after 2022
 

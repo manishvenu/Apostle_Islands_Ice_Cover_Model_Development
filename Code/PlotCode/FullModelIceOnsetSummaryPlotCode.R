@@ -67,7 +67,7 @@ points	(date_num, type='l')
 points	(date_cox_cpt, type='p', pch=21, cex=0.85, col="red")
 month <- c(12,1,2,3,4)
 axis(2, at = c(1,32,63,91, 122), labels = month.abb[month])
-axis(1, at = seq(3, 48, 5), labels = seq(1975,2020, 5), tck = -0.03)
+axis(1, at = seq(3, number_of_years, 5), labels = first_year - 1 + seq(3, number_of_years, 5), tck = -0.03) # 1975-2020 for 1973-2022
 axis(1, at = seq(1,number_of_years), labels = FALSE, tck = -0.009)
 mtext("Ice onset date",2,line=3, cex=1.2)
 legend(x = "topleft",legend=c(	"Observed ice onset date",

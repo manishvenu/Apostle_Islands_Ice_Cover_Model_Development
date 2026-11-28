@@ -2,10 +2,10 @@
 
 if(export_plots_to_plots_folder) {
   plotname=file.path(plot_dir,"yearly_cox_beta_obs.pdf") #Comment for SIP
-  pdf(file=plotname, height = 6, width = 9, paper = "special") #Comment for SIP
+  pdf(file=plotname, height = 1.2 * ceiling(number_of_years / 10), width = 9, paper = "special") #Comment for SIP
   
 }
-par(mfrow = c(5,10))
+par(mfrow = c(ceiling(number_of_years / 10), 10)) # 5 x 10 for 1973-2022
 par(oma = c(8,5,1,4))
 par(mar = c(0,0,0,0))
 for(i in 1:number_of_years)	{
@@ -22,7 +22,7 @@ for(i in 1:number_of_years)	{
   if((i)%%20==0){
     axis(4,at=c(0.2,0.4,0.6,0.8,1),labels=c(0.2,0.4,0.6,0.8,1))
   }
-  if(i %in% seq(41,49,2)){
+  if(i > number_of_years - 10 && (number_of_years - i) %% 2 == 1){ # 41, 43, ... 49 for 50 winters
     axis(1)
   }
   if(i==21){
