@@ -10,6 +10,7 @@ A GitHub workflow (`.github/workflows/forecast.yml`) runs on the 15th of every m
 
 1. **`Forecast/update_data.R`** adds new months and winters to the spreadsheets in `Data/`. Rows up to 2022 (the paper's data) are never changed.
 2. **`Forecast/forecast.R`** fits the published Cox (onset) and Beta (peak ice) models on all earlier winters, then predicts each winter since 2022 and the coming one. Results go to `Forecast/output/`.
+   **`Forecast/figures.R`** runs the paper's own `Code/ModelDriver.R` and `Code/PlotCode/` with data through the latest winter, in a scratch copy (so `Plots/` is untouched), and saves the manuscript figures as PNGs in `site/figures/`.
 3. The new data and results are committed to this branch, and `site/` is rendered with Quarto and published to GitHub Pages.
 
 A push that only changes `site/` rebuilds the website without rerunning the model. To edit the website, change the `.qmd` files in `site/`; they are Markdown with small R chunks.
@@ -30,6 +31,7 @@ There's no need to install R: `Forecast/Containerfile` has R 4.2.2, the `renv.lo
 podman build -t apim -f Forecast/Containerfile .         # or docker
 podman run --rm -v "$PWD:/apim" apim Rscript Forecast/update_data.R
 podman run --rm -v "$PWD:/apim" apim Rscript Forecast/forecast.R
+podman run --rm -v "$PWD:/apim" apim Rscript Forecast/figures.R
 podman run --rm -v "$PWD:/apim" apim quarto render site   # website in site/_site
 ```
 

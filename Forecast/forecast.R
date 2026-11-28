@@ -15,7 +15,7 @@
 #   Rscript Forecast/update_data.R && Rscript Forecast/forecast.R     (from the project folder)
 #
 # Writes Forecast/output/: forecast.json (coming winter), hindcast.csv (2023 on),
-# observed.csv (every winter's onset and maximum), onset_curves.csv (P(onset by date)).
+# observed.csv (every winter's onset and maximum).
 #----------------------------------------------------------------------------------------------
 
 suppressPackageStartupMessages({
@@ -91,7 +91,6 @@ forecast_winter <- function(W) {
       onset_q10_day = as.numeric(q[1]), onset_q10_date = as.character(dec1 + q[1]), # the paper's "date_cox"
       onset_median_date = if (is.na(q[2])) NA else as.character(dec1 + q[2])
     )
-    res$curve <- tibble(winter = W, day = sf$time, date = dec1 + sf$time, p_onset_by = 1 - as.numeric(sf$surv))
   }
 
   # Beta: how much ice at the seasonal peak, and P(no safe ice)?
@@ -140,10 +139,11 @@ write_json(list(
   generated = as.character(today), coming_winter = coming_winter, last_observed_winter = last_obs,
   predictors_available = status,
   cox = cw$cox, beta = cw$beta, trained_on = cw$trained_on
-), file.path(out_dir, "forecast.json"), auto_unbox = TRUE, digits = 6, pretty = TRUE, na = "null")
-write_csv(hindcast, file.path(out_dir, "hindcast.csv"))
-write_csv(observed %>% mutate(onset_date = as.character(onset_date)), file.path(out_dir, "observed.csv"))
-write_csv(map_dfr(runs, ~ .x$curve %||% tibble()), file.path(out_dir, "onset_curves.csv"))
+), file.path(out_dir, "forecast.json"), auto_unbox = TRUE, digits = I(6), pretty = TRUE, na = "null")
+# Rounded, so tiny floating-point differences between machines don't create commits
+round_df <- function(d) mutate(d, across(where(is.numeric), ~ signif(.x, 6)))
+write_csv(round_df(hindcast), file.path(out_dir, "hindcast.csv"))
+write_csv(round_df(observed %>% mutate(onset_date = as.character(onset_date))), file.path(out_dir, "observed.csv"))
 
 message("Observed winters: ", first_year, "-", last_obs, "; coming winter: ", coming_winter)
 print(as.data.frame(flat), digits = 3)

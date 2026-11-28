@@ -22,20 +22,3 @@ hindcast %>%
 ```
 
 "Onset" is the first day the 10-day average ice cover reaches 90%. "Peak ice" is the highest 10-day average of the winter; the range is the 95% interval.
-
-```{r}
-#| fig-height: 5
-obs <- hindcast %>% filter(!is.na(observed_onset_date)) %>%
-  mutate(day = as.numeric(as.Date(observed_onset_date) - as.Date(paste0(winter - 1, "-12-01"))))
-curves %>%
-  filter(winter %in% hindcast$winter) %>%
-  ggplot(aes(day, p_onset_by)) +
-  geom_step(colour = "#1f6fb2", linewidth = 0.9) +
-  geom_vline(data = obs, aes(xintercept = day), colour = "#c0392b", linetype = "dashed") +
-  facet_wrap(~ winter_label(winter)) +
-  scale_y_continuous(labels = scales::percent, limits = c(0, 1)) +
-  scale_x_continuous(breaks = c(0, 31, 62, 90, 121), labels = c("Dec 1", "Jan 1", "Feb 1", "Mar 1", "Apr 1"),
-                     limits = c(0, 150)) +
-  labs(x = NULL, y = "Chance onset has happened",
-       caption = "Blue: forecast. Red dashed line: observed onset (none if absent).")
-```

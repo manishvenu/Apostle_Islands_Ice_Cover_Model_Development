@@ -11,8 +11,8 @@ website:
         text: This winter
       - href: hindcast.qmd
         text: Past forecasts
-      - href: history.qmd
-        text: Ice history
+      - href: figures.qmd
+        text: Paper figures
       - href: about.qmd
         text: About
     right:

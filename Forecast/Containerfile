@@ -4,13 +4,14 @@
 #   podman build -t apim -f Forecast/Containerfile .
 #   podman run --rm -v "$PWD:/apim" apim Rscript Forecast/update_data.R
 #   podman run --rm -v "$PWD:/apim" apim Rscript Forecast/forecast.R
+#   podman run --rm -v "$PWD:/apim" apim Rscript Forecast/figures.R   (paper figures, updated)
 #   podman run --rm -v "$PWD:/apim" apim quarto render site     (website in site/_site)
 FROM docker.io/rocker/r-ver:4.2.2
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         libxml2-dev libcairo2-dev libcurl4-openssl-dev libssl-dev \
         libfontconfig1-dev libharfbuzz-dev libfribidi-dev libfreetype6-dev \
-        libpng-dev libtiff5-dev libjpeg-dev libxt-dev zlib1g-dev pandoc \
+        libpng-dev libtiff5-dev libjpeg-dev libxt-dev zlib1g-dev pandoc poppler-utils \
     && rm -rf /var/lib/apt/lists/*
 
 # Restore the locked packages into the image (binaries from Posit Package Manager).

@@ -45,18 +45,6 @@ if (has_cox) {
 }
 ```
 
-```{r}
-#| fig-height: 4
-#| eval: !expr length(fc$cox) > 0
-curves %>%
-  filter(winter == W) %>%
-  ggplot(aes(as.Date(date), p_onset_by)) +
-  geom_step(colour = "#1f6fb2", linewidth = 1) +
-  scale_y_continuous(labels = scales::percent, limits = c(0, 1)) +
-  scale_x_date(limits = as.Date(paste0(c(W - 1, W), c("-12-01", "-04-30"))), date_labels = "%b %-d") +
-  labs(x = NULL, y = "Chance onset has happened by this date")
-```
-
 ## Data used so far
 
 ```{r}
