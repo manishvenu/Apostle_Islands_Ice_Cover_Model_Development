@@ -1,0 +1,21 @@
+# R 4.2.2 + the packages in renv.lock, for running the forecast locally the same
+# way GitHub Actions does.
+#
+#   podman build -t apim -f Forecast/Containerfile .
+#   podman run --rm -v "$PWD:/apim" -w /apim apim Rscript Forecast/forecast.R
+FROM docker.io/rocker/r-ver:4.2.2
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        libxml2-dev libcairo2-dev libcurl4-openssl-dev libssl-dev \
+        libfontconfig1-dev libharfbuzz-dev libfribidi-dev libfreetype6-dev \
+        libpng-dev libtiff5-dev libjpeg-dev libxt-dev zlib1g-dev pandoc \
+    && rm -rf /var/lib/apt/lists/*
+
+# Restore the locked packages into the image (binaries from Posit Package Manager).
+ENV RENV_PATHS_LIBRARY=/opt/renv/library RENV_PATHS_CACHE=/opt/renv/cache \
+    RENV_CONFIG_PPM_ENABLED=TRUE
+WORKDIR /build
+COPY renv.lock .Rprofile ./
+COPY renv/activate.R renv/settings.json renv/
+RUN R -q -e 'renv::restore(prompt = FALSE)' && rm -rf /opt/renv/cache
+WORKDIR /apim
