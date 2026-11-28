@@ -1,6 +1,8 @@
 project:
   type: website
   output-dir: _site
+  resources:
+    - figures/*.png
 
 website:
   title: "Apostle Islands Ice Cover Model"

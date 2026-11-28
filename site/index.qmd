@@ -12,6 +12,8 @@ last <- hc[hc$winter == max(hc$winter), ]
 winter <- function(w) paste0(w - 1, "–", substr(w, 3, 4))
 pct <- function(x) paste0(round(100 * x), "%")
 day <- function(d) format(as.Date(d), "%B %-d, %Y")
+# Image address changes whenever the image does, so browsers don't show a cached old figure
+img <- function(f) paste0("figures/", f, ".png?v=", substr(tools::md5sum(paste0("figures/", f, ".png")), 1, 8))
 ```
 
 Figures from Venumuddula et al. (2024), *Earth and Space Science*, [doi:10.1029/2024EA003845](https://doi.org/10.1029/2024EA003845), made with the paper's code and data through the `r winter(through)` winter. The published code is on the [`public`](https://github.com/manishvenu/Apostle_Islands_Ice_Cover_Model_Development/tree/public) branch.
@@ -24,36 +26,36 @@ Figures from Venumuddula et al. (2024), *Earth and Space Science*, [doi:10.1029/
 
 ## Daily ice cover, every winter
 
-![](figures/yearly_ice_cover.png)
+![](`r img("yearly_ice_cover")`)
 
 Ice cover around the Apostle Islands through each winter, one panel per winter. [Published version](`r paste0(pub, "yearly_ice_cover.pdf")`)
 
 ## Ice onset date
 
-![](figures/ice_onset.png)
+![](`r img("ice_onset")`)
 
 The first day each winter that the 10-day average ice cover reached 90%. [Published version](`r paste0(pub, "ice_onset.pdf")`)
 
 ## Model parameters
 
-![](figures/param_summ.png)
+![](`r img("param_summ")`)
 
 How strongly each variable drives the models, for the full period and the two split periods. [Published version](`r paste0(pub, "param_summ.pdf")`)
 
 ## Model results, every winter
 
-![](figures/yearly_cox_beta_obs.png)
+![](`r img("yearly_cox_beta_obs")`)
 
 The Cox model's daily onset probability and the beta model's seasonal value for each winter, against what was observed. [Published version](`r paste0(pub, "Yearly_Cox_Beta_Obs.pdf")`)
 
 ## Validation
 
-![](figures/validation_stepwise.png)
+![](`r img("validation_stepwise")`)
 
 Leave-one-out validation of the full-period and split-period models against observations. [Published version](`r paste0(pub, "validation_stepwise.pdf")`)
 
 ## Ice onset: observed vs modelled
 
-![](figures/ice_onset_model_summary.png)
+![](`r img("ice_onset_model_summary")`)
 
 Observed ice onset against both models. [Published version](`r paste0(pub, "ice_onset_model_summary.pdf")`)
