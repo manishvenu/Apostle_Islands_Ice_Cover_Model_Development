@@ -341,9 +341,7 @@ tele_data2 = list(year = year_column,
                   time=seq_along(year_column))
 
 for (i in 1:length(tele_data2)) {
-  while (length(tele_data2[[i]]) > number_of_years*5) { #250 years in applicable model
-    tele_data2[[i]] = tele_data2[[i]][-length(tele_data2[[i]])]
-  }
+  length(tele_data2[[i]]) = number_of_years*5 # trims as before; pads with NA when a series is not out yet
 }
 tele_data = data.frame(tele_data2,
                        stringsAsFactors = F)

@@ -12,10 +12,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Restore the locked packages into the image (binaries from Posit Package Manager).
-ENV RENV_PATHS_LIBRARY=/opt/renv/library RENV_PATHS_CACHE=/opt/renv/cache \
-    RENV_CONFIG_PPM_ENABLED=TRUE
+# No renv cache: packages are copied into the library (the cache would only be symlinks).
+ENV RENV_PATHS_LIBRARY=/opt/renv/library RENV_CONFIG_CACHE_ENABLED=FALSE \
+    RENV_CONFIG_SANDBOX_ENABLED=FALSE RENV_CONFIG_PPM_ENABLED=TRUE
 WORKDIR /build
 COPY renv.lock .Rprofile ./
 COPY renv/activate.R renv/settings.json renv/
-RUN R -q -e 'renv::restore(prompt = FALSE)' && rm -rf /opt/renv/cache
+RUN R -q -e 'renv::restore(prompt = FALSE)'
 WORKDIR /apim
