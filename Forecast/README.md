@@ -2,7 +2,7 @@
 
 > **The paper's code is on the [`public`](https://github.com/manishvenu/Apostle_Islands_Ice_Cover_Model_Development/tree/public) branch.** This `forecast` branch runs the same model as a yearly forecast. Draft PR #3 (`forecast` → `public`) exists only to show the diff and is **never merged**.
 
-Website: <https://ice.venumuddula.com> (built from `site/`).
+Website: <https://apim.venumuddula.com> (built from `site/`).
 
 ## How it runs
 

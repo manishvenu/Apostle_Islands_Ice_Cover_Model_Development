@@ -32,12 +32,12 @@ jobs:
       - name: System libraries
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends git libxml2-dev libcairo2-dev libcurl4-openssl-dev \
+          apt-get install -y --no-install-recommends git wget curl libxml2-dev libcairo2-dev libcurl4-openssl-dev \
             libssl-dev libfontconfig1-dev libharfbuzz-dev libfribidi-dev libfreetype6-dev libpng-dev \
             libtiff5-dev libjpeg-dev libxt-dev zlib1g-dev
           apt-get install -y --only-upgrade ca-certificates
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: forecast
 

@@ -4,7 +4,7 @@ project:
 
 website:
   title: "Apostle Islands Ice Forecast"
-  site-url: https://ice.venumuddula.com
+  site-url: https://apim.venumuddula.com
   navbar:
     left:
       - href: index.qmd

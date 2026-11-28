@@ -3,7 +3,7 @@
 >
 > **To reproduce the paper, use the `public` branch.** It is frozen and will not change.
 >
-> You are looking at the **`forecast`** branch: the same model, run every year as a forecast, with data past 2022, published at <https://ice.venumuddula.com>. It changes a few lines of the original code (all listed in [Forecast/README.md](Forecast/README.md)) and adds new files in `Forecast/`, `site/` and `.github/`. With `APIM_LAST_YEAR=2022` it reproduces the `public` branch's results exactly.
+> You are looking at the **`forecast`** branch: the same model, run every year as a forecast, with data past 2022, published at <https://apim.venumuddula.com>. It changes a few lines of the original code (all listed in [Forecast/README.md](Forecast/README.md)) and adds new files in `Forecast/`, `site/` and `.github/`. With `APIM_LAST_YEAR=2022` it reproduces the `public` branch's results exactly.
 
 # The Apostle Islands Ice Cover Model
 
