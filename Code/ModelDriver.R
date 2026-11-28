@@ -4,8 +4,7 @@
 # This is the main driver file. 
 # Plotter and Code Segment Scripts are sourced seperately and only work in conjuction with this code.
 
-install.packages(c(		'pec',
-						'rms', 'changepoint', 'rjson', 'kableExtra', 'gt', 'paletteer', 'here', 'HDInterval'))
+# Packages come from renv (renv.lock)
 						
 #----------------------------------------------------------------------------------------------
 # IMPORT LIBRARIES
@@ -55,7 +54,7 @@ if (!file.exists(file.path(data_dir,"dailyIceCover.csv")) |
     !file.exists(file.path(data_dir,"TNH.csv")) |
     !file.exists(file.path(data_dir,"OLR.csv")) |
     !file.exists(file.path(data_dir,"ModeledWaterTemperatureStitch.csv")) |
-    !file.exists(file.path(data_dir,"DuluthAirTemp1972_2021.csv")) |
+    !file.exists(file.path(data_dir,"DuluthAirTemp.csv")) |
     !file.exists(file.path(data_dir,"AMO.csv"))) {
   stop("File Dependency Missing, did you properly clone the repository? Or is the working directory not set correctly?")
 }
@@ -65,7 +64,7 @@ if (!file.exists(file.path(data_dir,"dailyIceCover.csv")) |
 #----------------------------------------------------------------------------------------------
 
 print("Set Globals")
-last_year = 2022
+last_year = as.numeric(Sys.getenv("APIM_LAST_YEAR", 2022)) # last winter with ice data
 first_year = 1973
 number_of_years = last_year - first_year+1
 export_plots_to_plots_folder=TRUE

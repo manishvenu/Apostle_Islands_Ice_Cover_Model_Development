@@ -70,7 +70,7 @@ for (i in 1:length(sorted_NAO_data[,1])) {
 # NINO3.4 Index
 #----------------------------------------------------------------------------------------------
 
-url <- "https://www.esrl.noaa.gov/psd/gcos_wgsp/Timeseries/Data/nino34.long.anom.data" 
+url <- "https://psl.noaa.gov/data/correlation/nina34.anom.data" # old gcos_wgsp URL is gone (404)
 
 NINO_data_raw = scan(url, what = "double()", sep = "")
 NINO_data_raw <- as.numeric(NINO_data_raw)
@@ -119,7 +119,7 @@ list_AO_data = other_list_AO
 # PACIFIC DECADAL OSCILLATION
 #----------------------------------------------------------------------------------------------
 
-url <- "https://www.esrl.noaa.gov/psd/gcos_wgsp/Timeseries/Data/pdo.long.data" 
+url <- "https://psl.noaa.gov/data/correlation/pdo.data" # old gcos_wgsp URL is gone (404)
 PDO_data_raw = scan(url, what = "double()", sep = "")
 PDO_data_raw <- as.numeric(PDO_data_raw)
 
@@ -183,7 +183,7 @@ for (i in 1:length(sorted_PNA_data[,1])) {
 # DULUTH AIR TEMPERATURE
 #----------------------------------------------------------------------------------------------
 
-airTmp_raw = read.csv(file.path(data_dir,"DuluthAirTemp1972_2021.csv"))
+airTmp_raw = read.csv(file.path(data_dir,"DuluthAirTemp.csv"))
 airTmp_raw = airTmp_raw[,-1]
 list_airTmp = array(NA)
 counter = 1
@@ -227,7 +227,8 @@ for (i in 2:length(awssi_very_raw)) {
   }
 } 
 awssi=awssi_raw
-awssi[246:250] = awssi_raw[245] #Hold up for 2021
+awssi_needed = (last_year - first_year + 2) * 5 # Hold the latest season for any missing years
+if (length(awssi) < awssi_needed) awssi[(length(awssi)+1):awssi_needed] = awssi_raw[length(awssi_raw)]
 
 #----------------------------------------------------------------------------------------------
 # EAST PACIFIC _ NORTH PACIFIC, EPO
@@ -337,7 +338,7 @@ tele_data2 = list(year = year_column,
                   tnh = tnh,
                   OLR = OLR,
                   AMO = AMO,
-                  time=c(1:255))
+                  time=seq_along(year_column))
 
 for (i in 1:length(tele_data2)) {
   while (length(tele_data2[[i]]) > number_of_years*5) { #250 years in applicable model
