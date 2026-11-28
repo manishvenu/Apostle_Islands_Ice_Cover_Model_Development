@@ -7,6 +7,11 @@ source("_common.R")
 cal <- read_json("../Forecast/amo_calibration.json")
 ```
 
+:::{.callout-important}
+## Publication code
+The code published with the paper is on the [**`public`** branch](https://github.com/manishvenu/Apostle_Islands_Ice_Cover_Model_Development/tree/public) of the repository, frozen as published. This site runs the [`forecast`](https://github.com/manishvenu/Apostle_Islands_Ice_Cover_Model_Development/tree/forecast) branch, which reproduces the paper's results exactly for data through 2022.
+:::
+
 ## The model
 
 This site runs the Apostle Islands Ice Cover Model (APIM) from:
