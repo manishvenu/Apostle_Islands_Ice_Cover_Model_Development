@@ -3,26 +3,57 @@ title: "Apostle Islands Ice Cover Model"
 ---
 
 ```{r}
+library(jsonlite)
 through <- as.integer(readLines("figures/through.txt"))
 pub <- "https://github.com/manishvenu/Apostle_Islands_Ice_Cover_Model_Development/blob/public/Plots/"
+fc <- read_json("../Forecast/output/forecast.json")
+hc <- read.csv("../Forecast/output/hindcast.csv")
+last <- hc[hc$winter == max(hc$winter), ]
+winter <- function(w) paste0(w - 1, "–", substr(w, 3, 4))
+pct <- function(x) paste0(round(100 * x), "%")
+day <- function(d) format(as.Date(d), "%B %-d, %Y")
 ```
 
-Figures from Venumuddula et al. (2024), *Earth and Space Science*, [doi:10.1029/2024EA003845](https://doi.org/10.1029/2024EA003845), made with the paper's code and data through the `r through - 1`–`r substr(through, 3, 4)` winter. The published code is on the [`public`](https://github.com/manishvenu/Apostle_Islands_Ice_Cover_Model_Development/tree/public) branch.
+Figures from Venumuddula et al. (2024), *Earth and Space Science*, [doi:10.1029/2024EA003845](https://doi.org/10.1029/2024EA003845), made with the paper's code and data through the `r winter(through)` winter. The published code is on the [`public`](https://github.com/manishvenu/Apostle_Islands_Ice_Cover_Model_Development/tree/public) branch.
+
+## Forecast
+
+**`r winter(fc$coming_winter)`:** `r if (length(fc$cox)) sprintf("%s chance of ice onset (the 10-day average ice cover reaching 90%%)%s.", pct(fc$cox$p_onset), if (!is.null(fc$cox$onset_median_date)) paste0(", 50% likely by ", day(fc$cox$onset_median_date)) else "") else "available in mid-January, once December's data are published."`
+
+**`r winter(last$winter)`:** the model, fitted only on earlier winters, gave a `r pct(last$p_onset)` chance of ice onset`r if (!is.na(last$onset_median_date)) paste0(", 50% likely by ", day(last$onset_median_date))`. Observed: `r if (is.na(last$observed_onset_date)) "no onset" else paste("onset on", day(last$observed_onset_date))`, peak ice cover `r round(last$observed_max_ice)`%.
+
+## Daily ice cover, every winter
 
 ![](figures/yearly_ice_cover.png)
-[Published version](`r paste0(pub, "yearly_ice_cover.pdf")`)
+
+Ice cover around the Apostle Islands through each winter, one panel per winter. [Published version](`r paste0(pub, "yearly_ice_cover.pdf")`)
+
+## Ice onset date
 
 ![](figures/ice_onset.png)
-[Published version](`r paste0(pub, "ice_onset.pdf")`)
+
+The first day each winter that the 10-day average ice cover reached 90%. [Published version](`r paste0(pub, "ice_onset.pdf")`)
+
+## Model parameters
 
 ![](figures/param_summ.png)
-[Published version](`r paste0(pub, "param_summ.pdf")`)
+
+How strongly each variable drives the models, for the full period and the two split periods. [Published version](`r paste0(pub, "param_summ.pdf")`)
+
+## Model results, every winter
 
 ![](figures/yearly_cox_beta_obs.png)
-[Published version](`r paste0(pub, "Yearly_Cox_Beta_Obs.pdf")`)
+
+The Cox model's daily onset probability and the beta model's seasonal value for each winter, against what was observed. [Published version](`r paste0(pub, "Yearly_Cox_Beta_Obs.pdf")`)
+
+## Validation
 
 ![](figures/validation_stepwise.png)
-[Published version](`r paste0(pub, "validation_stepwise.pdf")`)
+
+Leave-one-out validation of the full-period and split-period models against observations. [Published version](`r paste0(pub, "validation_stepwise.pdf")`)
+
+## Ice onset: observed vs modelled
 
 ![](figures/ice_onset_model_summary.png)
-[Published version](`r paste0(pub, "ice_onset_model_summary.pdf")`)
+
+Observed ice onset against both models. [Published version](`r paste0(pub, "ice_onset_model_summary.pdf")`)
