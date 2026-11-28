@@ -1,0 +1,16 @@
+{
+  "generated": "2026-11-28",
+  "coming_winter": 2027,
+  "last_observed_winter": 2026,
+  "predictors_available": {
+    "dec.airTemp": false,
+    "sep.epo": false,
+    "aug.AMO": true,
+    "dec.OLR": false,
+    "nov.ao": false,
+    "aug.waterTmp": true
+  },
+  "cox": {},
+  "beta": {},
+  "trained_on": "1973-2026"
+}

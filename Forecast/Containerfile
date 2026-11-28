@@ -2,7 +2,9 @@
 # way GitHub Actions does.
 #
 #   podman build -t apim -f Forecast/Containerfile .
-#   podman run --rm -v "$PWD:/apim" -w /apim apim Rscript Forecast/forecast.R
+#   podman run --rm -v "$PWD:/apim" apim Rscript Forecast/update_data.R
+#   podman run --rm -v "$PWD:/apim" apim Rscript Forecast/forecast.R
+#   podman run --rm -v "$PWD:/apim" apim quarto render site     (website in site/_site)
 FROM docker.io/rocker/r-ver:4.2.2
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -19,4 +21,10 @@ WORKDIR /build
 COPY renv.lock .Rprofile ./
 COPY renv/activate.R renv/settings.json renv/
 RUN R -q -e 'renv::restore(prompt = FALSE)'
+# Newer root certificates (e.g. mrcc.purdue.edu's SSL.com 2022 root is not in the 2023 bundle)
+RUN apt-get update && apt-get install -y --only-upgrade ca-certificates && rm -rf /var/lib/apt/lists/*
+# Quarto, to render the website (site/) the same way the GitHub workflow does
+ARG QUARTO_VERSION=1.5.57
+RUN R -q -e "download.file(commandArgs(TRUE)[1], \"/tmp/quarto.deb\", mode = \"wb\")" --args https://github.com/quarto-dev/quarto-cli/releases/download/v${QUARTO_VERSION}/quarto-${QUARTO_VERSION}-linux-amd64.deb \
+    && dpkg -i /tmp/quarto.deb && rm /tmp/quarto.deb
 WORKDIR /apim

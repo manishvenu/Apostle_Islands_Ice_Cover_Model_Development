@@ -227,7 +227,8 @@ for (i in 2:length(awssi_very_raw)) {
   }
 } 
 awssi=awssi_raw
-awssi_needed = (last_year - first_year + 2) * 5 # Hold the latest season for any missing years
+if (last_year <= 2022) awssi[246:250] = awssi_raw[245] #Hold up for 2021
+awssi_needed = (last_year - first_year + 2) * 5 # Later years: hold the latest season if one is missing
 if (length(awssi) < awssi_needed) awssi[(length(awssi)+1):awssi_needed] = awssi_raw[length(awssi_raw)]
 
 #----------------------------------------------------------------------------------------------

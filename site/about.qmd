@@ -1,0 +1,37 @@
+---
+title: "About"
+---
+
+```{r}
+source("_common.R")
+cal <- read_json("../Forecast/amo_calibration.json")
+```
+
+## The model
+
+This site runs the Apostle Islands Ice Cover Model (APIM) from:
+
+> Venumuddula, M., Kirchner, K., Chen, A., Rood, R. B., & Gronewold, A. D. (2024). Combining Satellite, Teleconnection, and In Situ Data to Improve Understanding of Multi-Decadal Coastal Ice Cover Dynamics on Earth's Largest Freshwater Lake. *Earth and Space Science*, 11(12). <https://doi.org/10.1029/2024EA003845>
+
+It builds on Ji, X., Gronewold, A. D., Daher, H., & Rood, R. B. (2019). Modeling seasonal onset of coastal ice. *Climatic Change*, 154(1), 125–141. <https://doi.org/10.1007/s10584-019-02400-1>
+
+Two statistical models are fitted to every winter since 1973:
+
+- A **Cox survival model** for the date of ice onset (the first day the 10-day average ice cover reaches 90%). It uses December Duluth air temperature, the September East Pacific–North Pacific pattern, the August Atlantic Multidecadal Oscillation, December tropical outgoing longwave radiation, and the November Arctic Oscillation.
+- A **beta regression** for the winter's peak ice cover. It uses August Lake Superior surface temperature and the September East Pacific–North Pacific pattern.
+
+Each forecast is fitted only on earlier winters. The model code is unchanged from the paper; the [code repository](https://github.com/manishvenu/Apostle_Islands_Ice_Cover_Model_Development) has the details.
+
+## Data since the paper
+
+The paper's data ends with the 2021–22 winter. Newer data comes from the same sources, with these differences:
+
+- **AMO**: NOAA stopped its AMO series in January 2023. Newer values are recomputed from ERSSTv5 sea surface temperatures over the same North Atlantic region and calibrated to NOAA's index over 1973–2022 (correlation `r round(cal$r, 3)`).
+- **East Pacific–North Pacific pattern**: NOAA PSL publishes it a few months late, so the early outlook waits for it.
+- **Duluth air temperature**: monthly mean of daily (high + low) / 2 from NOAA's GHCN-Daily station USW00014913. This matches the paper's values through about 2010; its 2015–2022 values differ by about 0.4 °F on average, probably because of a different download at the time.
+- **Lake Superior surface temperature**: GLERL GLSEA, as in the paper (it reproduces the paper's values exactly).
+- **Ice cover**: GLERL daily ice charts, same area and processing as the paper.
+
+## Caveats
+
+This is a research model with a short record (about 50 winters). It does not say whether the ice is safe. Always check with the [National Park Service](https://www.nps.gov/apis/) before going onto the ice.

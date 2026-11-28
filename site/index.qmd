@@ -1,0 +1,73 @@
+---
+title: "This winter"
+---
+
+```{r}
+source("_common.R")
+W <- fc$coming_winter
+has_beta <- length(fc$beta) > 0
+has_cox <- length(fc$cox) > 0
+```
+
+Forecast for winter **`r winter_label(W)`** at the Apostle Islands (Lake Superior), made on `r format(as.Date(fc$generated), "%B %-d, %Y")`. The model looks for **ice onset**: the first day the 10-day average ice cover around the islands reaches 90%.
+
+The forecast comes in two steps:
+
+- **Early outlook** (around October): how much ice to expect at the peak, from late-summer lake temperature and the September East Pacific pattern.
+- **Full forecast** (around mid-January): whether and when ice onset happens, from fall and December climate signals.
+
+## Early outlook: how much ice?
+
+```{r}
+#| results: asis
+if (has_beta) {
+  b <- fc$beta
+  cat(sprintf("- Expected peak ice cover: **%.0f%%** (95%% range %.0f–%.0f%%)\n", b$max_ice, b$max_ice_95[[1]], b$max_ice_95[[2]]))
+  cat(sprintf("- Chance the ice **never** reaches 90%%: **%s**\n", pct(b$p_no_safe_ice)))
+} else {
+  cat("*Not available yet: waiting for September data (see the table below).*\n")
+}
+```
+
+## Full forecast: will the ice come in, and when?
+
+```{r}
+#| results: asis
+if (has_cox) {
+  x <- fc$cox
+  cat(sprintf("- Chance of ice onset this winter: **%s**\n", pct(x$p_onset)))
+  if (!is.null(x$onset_median_date)) cat(sprintf("- If it comes, most likely around **%s**\n", day_month(x$onset_median_date)))
+} else {
+  cat("*Not available yet: the full forecast needs December data, so it appears in mid-January.*\n")
+}
+```
+
+```{r}
+#| fig-height: 4
+#| eval: !expr length(fc$cox) > 0
+curves %>%
+  filter(winter == W) %>%
+  ggplot(aes(as.Date(date), p_onset_by)) +
+  geom_step(colour = "#1f6fb2", linewidth = 1) +
+  scale_y_continuous(labels = scales::percent, limits = c(0, 1)) +
+  scale_x_date(limits = as.Date(paste0(c(W - 1, W), c("-12-01", "-04-30"))), date_labels = "%b %-d") +
+  labs(x = NULL, y = "Chance onset has happened by this date")
+```
+
+## Data used so far
+
+```{r}
+labels <- c(
+  aug.waterTmp = "Lake Superior surface temperature, August",
+  sep.epo = "East Pacific–North Pacific pattern, September",
+  aug.AMO = "Atlantic Multidecadal Oscillation, August",
+  nov.ao = "Arctic Oscillation, November",
+  dec.airTemp = "Duluth air temperature, December",
+  dec.OLR = "Outgoing longwave radiation (tropical Pacific), December"
+)
+tibble(Variable = labels[names(fc$predictors_available)],
+       `Available` = ifelse(unlist(fc$predictors_available), "yes", "not yet")) %>%
+  knitr::kable()
+```
+
+The page updates automatically on the 15th of each month.

@@ -57,10 +57,15 @@ write_rows <- function(rows, file, digits = 6) {
   path <- file.path(data_dir, file)
   lines <- readLines(path, warn = FALSE)
   first_field <- suppressWarnings(as.numeric(sub(",.*", "", lines)))
-  keep <- c(lines[1], lines[-1][!is.na(first_field[-1]) & first_field[-1] <= frozen_through])
-  fmt <- function(x) ifelse(is.na(x), "NA", format(round(x, digits), trim = TRUE, scientific = FALSE))
-  new <- if (nrow(rows)) apply(rows, 1, function(r) paste(c(r[["Year"]], fmt(as.numeric(r[month_cols]))), collapse = ",")) else character()
-  new <- sub("^ +", "", new)
+  header <- lines[1]
+  if (identical(readBin(path, "raw", 3), as.raw(c(0xef, 0xbb, 0xbf))) && !startsWith(header, "\ufeff")) {
+    header <- paste0("\ufeff", header) # keep the byte-order mark Excel wrote
+  }
+  keep <- c(header, lines[-1][!is.na(first_field[-1]) & first_field[-1] <= frozen_through])
+  fmt <- function(x) ifelse(is.na(x), "NA", as.character(round(x, digits)))
+  new <- vapply(seq_len(nrow(rows)), function(i) {
+    paste(c(rows$Year[i], fmt(unlist(rows[i, month_cols]))), collapse = ",")
+  }, character(1))
   eol <- eol_of(path) # read before writeLines empties the file
   writeLines(c(keep, new), path, sep = eol)
   latest <- if (nrow(rows)) {
@@ -117,8 +122,8 @@ read.fwf(textConnection(olr_tbl), widths = c(4, rep(6, 12)), col.names = c("Year
 #----------------------------------------------------------------------------------------------
 # TROPICAL/NORTHERN HEMISPHERE (December only), CPC
 #----------------------------------------------------------------------------------------------
-tnh <- read.table("https://ftp.cpc.ncep.noaa.gov/wd52dg/data/indices/tnh_index.tim", skip = 8,
-                  col.names = c("Year", "m", "v"))
+tnh_lines <- readLines("https://ftp.cpc.ncep.noaa.gov/wd52dg/data/indices/tnh_index.tim")
+tnh <- read.table(text = grep("^ *[12][0-9]{3} ", tnh_lines, value = TRUE), col.names = c("Year", "m", "v"))
 tnh %>%
   mutate(v = ifelse(m == 12 & v > -99, v, NA)) %>%
   to_rows() %>%
@@ -136,7 +141,7 @@ tnh %>%
 
 ersst_box <- function(from, to) {
   url <- paste0("https://coastwatch.pfeg.noaa.gov/erddap/griddap/nceiErsstv5.csv?sst",
-                "%5B(", from, "):1:(", to, ")%5D%5B(0.0)%5D%5B(0):1:(70)%5D%5B(280):1:(358)%5D")
+                "%5B(", from, "):1:", if (to == "last") "last" else paste0("(", to, ")"), "%5D%5B(0.0)%5D%5B(0):1:(70)%5D%5B(280):1:(358)%5D")
   read.csv(url, skip = 2, header = FALSE, col.names = c("time", "depth", "lat", "lon", "sst")) %>%
     filter(!is.na(sst), !(lon == 280 & lat <= 8)) %>%  # drop the Pacific corner west of Panama
     mutate(d = as.Date(substr(time, 1, 10)), Year = year(d), m = month(d)) %>%
@@ -163,7 +168,7 @@ if (!file.exists(calibration_file)) {
 }
 cal <- read_json(calibration_file)
 message(sprintf("AMO calibration: r = %.3f over %s", cal$r, cal$period))
-ersst_box(paste0(first_new, "-08-01"), as.character(floor_date(today, "month") - 1)) %>%
+ersst_box(paste0(first_new, "-08-01"), "last") %>% # "last" = newest month ERDDAP has
   mutate(clim = unlist(cal$climatology)[as.character(m)],
          v = cal$coefficients[["(Intercept)"]] + cal$coefficients$anom * (sst - clim) +
            cal$coefficients$t * (Year + (m - 0.5) / 12)) %>%
