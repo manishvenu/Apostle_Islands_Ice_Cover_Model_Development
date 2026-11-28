@@ -1,64 +1,28 @@
 ---
-title: "This winter"
+title: "Apostle Islands Ice Cover Model"
 ---
 
 ```{r}
-source("_common.R")
-W <- fc$coming_winter
-has_beta <- length(fc$beta) > 0
-has_cox <- length(fc$cox) > 0
+through <- as.integer(readLines("figures/through.txt"))
+pub <- "https://github.com/manishvenu/Apostle_Islands_Ice_Cover_Model_Development/blob/public/Plots/"
 ```
 
-Forecast for winter **`r winter_label(W)`** at the Apostle Islands (Lake Superior), made on `r format(as.Date(fc$generated), "%B %-d, %Y")`. The model looks for **ice onset**: the first day the 10-day average ice cover around the islands reaches 90%.
+Figures from Venumuddula et al. (2024), *Earth and Space Science*, [doi:10.1029/2024EA003845](https://doi.org/10.1029/2024EA003845), made with the paper's code and data through the `r through - 1`–`r substr(through, 3, 4)` winter. The published code is on the [`public`](https://github.com/manishvenu/Apostle_Islands_Ice_Cover_Model_Development/tree/public) branch.
 
-The forecast comes in two steps:
+![](figures/yearly_ice_cover.png)
+[Published version](`r paste0(pub, "yearly_ice_cover.pdf")`)
 
-- **Early outlook**: how much ice to expect at the peak, from August lake temperature and the September East Pacific–North Pacific pattern. It appears once NOAA publishes the September pattern, which is often not until November or December.
-- **Full forecast** (around mid-January): whether and when ice onset happens, from fall and December climate signals. Onset can come earlier than that (in some winters by early January), so check the [GLERL ice charts](https://www.glerl.noaa.gov/data/ice/) for what has already happened. The forecast does not know about ice that has already formed.
+![](figures/ice_onset.png)
+[Published version](`r paste0(pub, "ice_onset.pdf")`)
 
-The two parts come from separate models, so they can disagree, for example when the onset model gives better odds than the peak-ice model.
+![](figures/param_summ.png)
+[Published version](`r paste0(pub, "param_summ.pdf")`)
 
-## Early outlook: how much ice?
+![](figures/yearly_cox_beta_obs.png)
+[Published version](`r paste0(pub, "Yearly_Cox_Beta_Obs.pdf")`)
 
-```{r}
-#| results: asis
-if (has_beta) {
-  b <- fc$beta
-  cat(sprintf("- Expected peak ice cover: **%.0f%%** (95%% range %.0f–%.0f%%)\n", b$max_ice, b$max_ice_95[[1]], b$max_ice_95[[2]]))
-  cat(sprintf("- Chance the ice **never** reaches 90%%: **%s**\n", pct(b$p_no_safe_ice)))
-} else {
-  cat("*Not available yet: waiting for September data (see the table below).*\n")
-}
-```
+![](figures/validation_stepwise.png)
+[Published version](`r paste0(pub, "validation_stepwise.pdf")`)
 
-## Full forecast: will the ice come in, and when?
-
-```{r}
-#| results: asis
-if (has_cox) {
-  x <- fc$cox
-  cat(sprintf("- Chance of ice onset this winter: **%s**\n", pct(x$p_onset)))
-  if (!is.null(x$onset_median_date)) cat(sprintf("- Date by which onset is 50%% likely: **%s**\n", day_month(x$onset_median_date)))
-  if (!is.null(x$onset_q10_date)) cat(sprintf("- Date by which onset is 10%% likely: **%s**\n", day_month(x$onset_q10_date)))
-} else {
-  cat("*Not available yet: the full forecast needs December data, so it appears in mid-January.*\n")
-}
-```
-
-## Data used so far
-
-```{r}
-labels <- c(
-  aug.waterTmp = "Lake Superior surface temperature, August",
-  sep.epo = "East Pacific–North Pacific pattern, September",
-  aug.AMO = "Atlantic Multidecadal Oscillation, August",
-  nov.ao = "Arctic Oscillation, November",
-  dec.airTemp = "Duluth air temperature, December",
-  dec.OLR = "Outgoing longwave radiation (tropical Pacific), December"
-)
-tibble(Variable = labels[names(fc$predictors_available)],
-       `Available` = ifelse(unlist(fc$predictors_available), "yes", "not yet")) %>%
-  knitr::kable()
-```
-
-The page updates automatically on the 15th of each month.
+![](figures/ice_onset_model_summary.png)
+[Published version](`r paste0(pub, "ice_onset_model_summary.pdf")`)

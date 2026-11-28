@@ -1,41 +1,27 @@
-# APIM forecast
+# APIM, updated
 
-> **The paper's code is on the [`public`](https://github.com/manishvenu/Apostle_Islands_Ice_Cover_Model_Development/tree/public) branch.** This `forecast` branch runs the same model as a yearly forecast. Draft PR #3 (`forecast` → `public`) exists only to show the diff and is **never merged**.
+> **The paper's code is on the [`public`](https://github.com/manishvenu/Apostle_Islands_Ice_Cover_Model_Development/tree/public) branch.** This branch runs the same code with data past 2022. Draft PR #3 (this branch → `public`) exists only to show the diff and is **never merged**.
 
-Website: <https://apim.venumuddula.com> (built from `site/`).
+Website: <https://apim.venumuddula.com>. It shows the paper's figures, made with the paper's code and the latest data.
 
 ## How it runs
 
 A GitHub workflow (`.github/workflows/forecast.yml`) runs on the 15th of every month. It can also be started by hand from Actions → Forecast → Run workflow. Each run:
 
-1. **`Forecast/update_data.R`** adds new months and winters to the spreadsheets in `Data/`. Rows up to 2022 (the paper's data) are never changed.
-2. **`Forecast/forecast.R`** fits the published Cox (onset) and Beta (peak ice) models on all earlier winters, then predicts each winter since 2022 and the coming one. Results go to `Forecast/output/`.
-   **`Forecast/figures.R`** runs the paper's own `Code/ModelDriver.R` and `Code/PlotCode/` with data through the latest winter, in a scratch copy (so `Plots/` is untouched), and saves the manuscript figures as PNGs in `site/figures/`.
-3. The new data and results are committed to this branch, and `site/` is rendered with Quarto and published to GitHub Pages.
-
-A push that only changes `site/` rebuilds the website without rerunning the model. To edit the website, change the `.qmd` files in `site/`; they are Markdown with small R chunks.
-
-### Over a winter
-
-| When | What appears |
-|---|---|
-| ~October | Early outlook (Beta model: peak ice, chance of no safe ice). Needs August lake temperature and September EPO; PSL publishes EPO a few months late. |
-| ~mid-January | Full forecast (Cox model: chance and timing of onset). Needs December data. |
-| after June 15 | The finished winter is added to the ice record and becomes a "past forecast". |
+1. **`Forecast/update_data.R`** adds new months and winters to the spreadsheets in `Data/`. Rows up to 2022 (the paper's data) are never changed. A winter's ice record is added after June 15.
+2. **`Forecast/figures.R`** runs the paper's own `Code/ModelDriver.R` and `Code/PlotCode/` with data through the latest winter, in a scratch copy so `Plots/` is untouched, and saves the manuscript figures as PNGs in `site/figures/`.
+3. The new data and figures are committed to this branch, and `site/` is rendered with Quarto and published to GitHub Pages.
 
 ## Running it yourself
 
-There's no need to install R: `Forecast/Containerfile` has R 4.2.2, the `renv.lock` packages and Quarto.
+`Forecast/Containerfile` has R 4.2.2, the `renv.lock` packages and Quarto:
 
 ```bash
 podman build -t apim -f Forecast/Containerfile .         # or docker
 podman run --rm -v "$PWD:/apim" apim Rscript Forecast/update_data.R
-podman run --rm -v "$PWD:/apim" apim Rscript Forecast/forecast.R
 podman run --rm -v "$PWD:/apim" apim Rscript Forecast/figures.R
 podman run --rm -v "$PWD:/apim" apim quarto render site   # website in site/_site
 ```
-
-In RStudio, open the project and source the two scripts in the same order.
 
 To check that this branch still reproduces the paper:
 
@@ -64,7 +50,7 @@ With `APIM_LAST_YEAR=2022`, `ModelDriver.R` on this branch gives identical resul
 | Input | Source | Note |
 |---|---|---|
 | Ice cover | GLERL daily ice grids | same area and averaging as `IceCoverDataDriver.R` |
-| Duluth air temperature | GHCN-Daily USW00014913, monthly mean of (TMAX+TMIN)/2 | matches the paper's rows through 2012. The paper's 2013–2022 rows are warmer than every NOAA source today, by **+0.8 °F on average in December** (a Cox predictor) and less in other months. The source of those rows is unknown. New years use NOAA as-is, which is the owner's decision, so forecasts may lean slightly cold (about −5 points of onset probability) |
+| Duluth air temperature | GHCN-Daily USW00014913, monthly mean of (TMAX+TMIN)/2 | matches the paper's rows through 2012. The paper's 2013–2022 rows are warmer than every NOAA source today, by **+0.8 °F on average in December** (a Cox predictor) and less in other months. The source of those rows is unknown. New years use NOAA as-is (the owner's decision) |
 | Lake Superior surface temperature | GLERL GLSEA (`apps.glerl.noaa.gov/coastwatch/...`) | reproduces the paper's rows exactly |
 | OLR, TNH | CPC | as before |
 | AMO | **recomputed** from ERSSTv5 (NOAA ERDDAP) | NOAA's series stopped Jan 2023; calibrated to it over 1973–2022, r = 0.958 (`amo_calibration.json`) |

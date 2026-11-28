@@ -3,7 +3,6 @@
 #
 #   podman build -t apim -f Forecast/Containerfile .
 #   podman run --rm -v "$PWD:/apim" apim Rscript Forecast/update_data.R
-#   podman run --rm -v "$PWD:/apim" apim Rscript Forecast/forecast.R
 #   podman run --rm -v "$PWD:/apim" apim Rscript Forecast/figures.R   (paper figures, updated)
 #   podman run --rm -v "$PWD:/apim" apim quarto render site     (website in site/_site)
 FROM docker.io/rocker/r-ver:4.2.2

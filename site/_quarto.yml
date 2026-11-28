@@ -3,28 +3,16 @@ project:
   output-dir: _site
 
 website:
-  title: "Apostle Islands Ice Forecast"
+  title: "Apostle Islands Ice Cover Model"
   site-url: https://apim.venumuddula.com
   navbar:
-    left:
-      - href: index.qmd
-        text: This winter
-      - href: hindcast.qmd
-        text: Past forecasts
-      - href: figures.qmd
-        text: Paper figures
-      - href: about.qmd
-        text: About
     right:
       - icon: github
         href: https://github.com/manishvenu/Apostle_Islands_Ice_Cover_Model_Development
-  page-footer:
-    center: "Research model, not an official forecast. Ice is never guaranteed safe: check with the National Park Service before going out."
 
 format:
   html:
     theme: cosmo
-    toc: false
 
 execute:
   echo: false
