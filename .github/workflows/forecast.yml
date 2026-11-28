@@ -13,9 +13,7 @@ on:
     paths: ["site/**", "Forecast/**", ".github/workflows/forecast.yml"]
 
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
 
 concurrency:
   group: forecast
@@ -24,6 +22,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # commit new data and results
     # Same R as the paper (renv.lock), same as Forecast/Containerfile
     container: rocker/r-ver:4.2.2
     env:
@@ -43,9 +43,11 @@ jobs:
 
       - uses: r-lib/actions/setup-renv@v2
 
-      - uses: quarto-dev/quarto-actions/setup@v2
-        with:
-          version: 1.5.57
+      # quarto-actions/setup needs sudo, which this container doesn't have; install the .deb directly
+      - name: Quarto
+        run: |
+          curl -fsSL -o /tmp/quarto.deb https://github.com/quarto-dev/quarto-cli/releases/download/v1.5.57/quarto-1.5.57-linux-amd64.deb
+          dpkg -i /tmp/quarto.deb
 
       - name: Update data and run the forecast
         if: github.event_name != 'push'
@@ -77,6 +79,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

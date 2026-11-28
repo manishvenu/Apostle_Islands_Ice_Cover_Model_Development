@@ -41,7 +41,9 @@ beta_vars <- c("aug.waterTmp", "sep.epo")
 censor_day <- 280 # as in CoxModel.R: winters without onset are censored at day 280
 
 today <- Sys.Date()
-coming_winter <- year(today) + (month(today) >= 6) # winter W runs Dec (W-1) to May W
+# Winter W runs Dec (W-1) to May W. It becomes a "past forecast" on June 15, the day
+# update_data.R adds its ice record; until then it is still "this winter".
+coming_winter <- year(today) + (today >= make_date(year(today), 6, 15))
 
 #----------------------------------------------------------------------------------------------
 # OBSERVED ICE: onset day and seasonal maximum per winter (paper code)

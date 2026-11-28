@@ -13,7 +13,7 @@ hindcast %>%
   transmute(
     Winter = winter_label(winter),
     `Chance of onset` = pct(p_onset),
-    `Forecast onset (median)` = day_month(onset_median_date),
+    `Onset 50% likely by` = day_month(onset_median_date),
     `Observed onset` = ifelse(is.na(observed_onset_date), "none", day_month(observed_onset_date)),
     `Forecast peak ice` = sprintf("%.0f%% (%.0f–%.0f)", max_ice, max_ice_lo95, max_ice_hi95),
     `Observed peak ice` = sprintf("%.0f%%", observed_max_ice)
