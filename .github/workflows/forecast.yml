@@ -1,0 +1,91 @@
+# Update the data, redraw the paper's figures, and publish the website (site/) to GitHub Pages.
+#
+# - Monthly on the 15th, or by hand (Actions > Forecast > Run workflow): full run.
+# - A push that changes site/ only rebuilds the website from the committed results.
+name: Forecast
+
+on:
+  schedule:
+    - cron: "0 14 15 * *"
+  workflow_dispatch:
+  push:
+    branches: [forecast]
+    paths: ["site/**", "Forecast/**", ".github/workflows/forecast.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: forecast
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # commit new data and figures
+    # Same R as the paper (renv.lock), same as Forecast/Containerfile
+    container: rocker/r-ver:4.2.2
+    env:
+      RENV_CONFIG_PPM_ENABLED: "TRUE"
+    steps:
+      - name: System libraries
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git wget curl libxml2-dev libcairo2-dev libcurl4-openssl-dev \
+            libssl-dev libfontconfig1-dev libharfbuzz-dev libfribidi-dev libfreetype6-dev libpng-dev \
+            libtiff5-dev libjpeg-dev libxt-dev zlib1g-dev poppler-utils
+          apt-get install -y --only-upgrade ca-certificates
+
+      - uses: actions/checkout@v5
+        with:
+          ref: forecast
+
+      - uses: r-lib/actions/setup-renv@v2
+
+      # quarto-actions/setup needs sudo, which this container doesn't have; install the .deb directly
+      - name: Quarto
+        run: |
+          curl -fsSL -o /tmp/quarto.deb https://github.com/quarto-dev/quarto-cli/releases/download/v1.5.57/quarto-1.5.57-linux-amd64.deb
+          dpkg -i /tmp/quarto.deb
+
+      - name: Update data, run the forecast, redraw the paper figures
+        if: github.event_name != 'push'
+        run: |
+          Rscript Forecast/update_data.R
+          Rscript Forecast/forecast.R
+          Rscript Forecast/figures.R
+
+      - name: Commit new data and figures
+        if: github.event_name != 'push'
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Data Forecast/amo_calibration.json Forecast/output site/figures
+          if git diff --cached --quiet; then
+            echo "No new data."
+          else
+            git commit -m "Forecast update $(date -u +%Y-%m-%d)"
+            git push origin HEAD:forecast
+          fi
+
+      - name: Render website
+        run: quarto render site
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/_site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

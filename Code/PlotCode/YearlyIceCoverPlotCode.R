@@ -1,8 +1,8 @@
 if (export_plots_to_plots_folder) {
   plotname=   file.path(plot_dir,"yearly_ice_cover.pdf")
-  pdf(file=plotname, height = 6, width = 9, paper = "special")
+  pdf(file=plotname, height = 1.2 * ceiling((last_year - first_year + 1) / 10), width = 9, paper = "special") # 5 rows (height 6) for 1973-2022
 }
-  par(mfrow = c(5, 10))
+  par(mfrow = c(ceiling((last_year - first_year + 1) / 10), 10)) # 5 x 10 for 1973-2022; a row per extra 10 winters
   par(oma = c(6,5,1,4))
   par(mar = c(0,0,0,0))
   for (i in first_year:last_year){ #TU
@@ -24,7 +24,7 @@ if (export_plots_to_plots_folder) {
     if((i-1982)%%20==0){
       axis(4,at=c(0,20,40,60,80,100),labels=c(0,20,40,60,80,100))
     }
-    if(i %in% c(2021,2013,2015, 2017, 2019)){
+    if(i > last_year - 10 && (last_year - i) %% 2 == 1){ # bottom panel of every other column (2013, 2015, ... 2021 for 2022)
       axis(1, at = seq(2, 180, 30), labels = c("D","J","F","M","A","M"))
     }
     if(i==1993){

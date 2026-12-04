@@ -1,3 +1,10 @@
+> [!IMPORTANT]
+> # 📌 The code published with the paper is on the [`public`](https://github.com/manishvenu/Apostle_Islands_Ice_Cover_Model_Development/tree/public) branch.
+>
+> **To reproduce the paper, use the `public` branch.** It is frozen and will not change.
+>
+> You are looking at the **`forecast`** branch: the same code with data past 2022, and the paper's figures redrawn each year at <https://apim.venumuddula.com>. It changes a few lines of the original code (all listed in [Forecast/README.md](Forecast/README.md)) and adds new files in `Forecast/`, `site/` and `.github/`. With `APIM_LAST_YEAR=2022` it reproduces the `public` branch's results exactly.
+
 # The Apostle Islands Ice Cover Model
 
 This repository houses the code and data used to develop the Apostle Islands Ice Cover Model (APIM), featured in the research paper:
