@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-28",
+  "generated": "2026-12-16",
   "coming_winter": 2027,
   "last_observed_winter": 2026,
   "predictors_available": {
@@ -7,7 +7,7 @@
     "sep.epo": false,
     "aug.AMO": true,
     "dec.OLR": false,
-    "nov.ao": false,
+    "nov.ao": true,
     "aug.waterTmp": true
   },
   "cox": {},
